@@ -5,6 +5,7 @@ import pe.edu.iesptecnojuliaca.biblio.model.Libro;
 import pe.edu.iesptecnojuliaca.biblio.repository.LibroRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class LibroService {
@@ -19,39 +20,30 @@ public class LibroService {
         return libroRepository.listar();
     }
 
-    public Libro obtenerLibro(int id) {
+    public Optional<Libro> obtenerLibro(Long id) {
         return libroRepository.buscarPorId(id);
     }
 
-    /*
-    private final List<Libro> libros = List.of(
-            new Libro(
-                    "Java desde cero",
-                    "Carlos Pérez",
-                    "Programación",
-                    2026
-            ),
-            new Libro(
-                    "Spring Boot básico",
-                    "Ana Torres",
-                    "Desarrollo Web",
-                    2025
-            ),
-            new Libro(
-                    "Testing de Software",
-                    "Luis Ramos",
-                    "Pruebas de Software",
-                    2024
-            )
-    );
-
-    public List<Libro> listarLibros() {
-        return libros;
+    public Libro crearLibro(Libro libro) {
+        return libroRepository.save(libro);
     }
 
-    public Libro obtenerLibro(int id) {
-        return libros.get(id - 1);
+    public Optional<Libro> actualizarLibro(Long id, Libro libroActualizado) {
+        return libroRepository.buscarPorId(id)
+                .map(libroExistente -> {
+                    libroExistente.setTitulo(libroActualizado.getTitulo());
+                    libroExistente.setAutor(libroActualizado.getAutor());
+                    libroExistente.setCategoria(libroActualizado.getCategoria());
+                    libroExistente.setAnio(libroActualizado.getAnio());
+                    return libroRepository.save(libroExistente);
+                });
     }
 
-    */
+    public boolean eliminarLibro(Long id) {
+        if (libroRepository.existsById(id)) {
+            libroRepository.deleteById(id);
+            return true;
+        }
+        return false;
+    }
 }

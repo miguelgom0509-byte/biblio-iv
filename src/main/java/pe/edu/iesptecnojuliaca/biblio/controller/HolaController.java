@@ -28,8 +28,8 @@ public class HolaController {
     }
 
     @GetMapping("/libros/{id}")
-    public Libro obtenerLibro(@PathVariable int id) {
-        return libroService.obtenerLibro(id);
+    public Libro obtenerLibro(@PathVariable Long id) {
+        return libroService.obtenerLibro(id).orElse(null);
     }
 
 /*
