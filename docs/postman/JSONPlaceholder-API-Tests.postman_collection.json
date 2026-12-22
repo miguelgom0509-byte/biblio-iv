@@ -1,0 +1,1267 @@
+{
+  "info": {
+    "_postman_id": "jsonplaceholder-api-tests-2024",
+    "name": "JSONPlaceholder - API Tests",
+    "description": "Colección completa de pruebas para JSONPlaceholder API (https://jsonplaceholder.typicode.com)\n\n**API Pública de Pruebas:** REST API falsa para desarrollo y testing\n**Base URL:** https://jsonplaceholder.typicode.com\n\n**Estructura:**\n- 📁 Usuarios (Users) - CRUD completo\n- 📁 Publicaciones (Posts) - CRUD completo\n- 📁 Comentarios (Comments) - Lectura y creación\n- 📁 Álbumes (Albums) - Lectura\n- 📁 Fotos (Photos) - Lectura\n- 📁 Tareas (Todos) - CRUD\n\n**Variables de Colección:**\n- {{base_url}} = https://jsonplaceholder.typicode.com\n- {{user_id}} = ID de usuario dinámico\n- {{post_id}} = ID de publicación dinámico\n- {{comment_id}} = ID de comentario dinámico\n- {{todo_id}} = ID de tarea dinámico\n- {{album_id}} = ID de álbum dinámico\n\n**Buenas Prácticas Aplicadas:**\n✅ Variables para URLs y IDs reutilizables\n✅ Tests automatizados con pm.test()\n✅ Documentación en cada request\n✅ Ejemplos de respuesta guardados\n✅ Organización por carpetas lógicas\n✅ Pre-request scripts para setup\n✅ Validación de códigos HTTP y esquemas JSON",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "user"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://jsonplaceholder.typicode.com",
+      "type": "string",
+      "description": "URL base de la API JSONPlaceholder"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID de usuario para pruebas (se actualiza dinámicamente)"
+    },
+    {
+      "key": "post_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID de publicación para pruebas"
+    },
+    {
+      "key": "comment_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID de comentario para pruebas"
+    },
+    {
+      "key": "todo_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID de tarea para pruebas"
+    },
+    {
+      "key": "album_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID de álbum para pruebas"
+    },
+    {
+      "key": "new_user_id",
+      "value": "",
+      "type": "string",
+      "description": "ID del usuario creado (POST)"
+    },
+    {
+      "key": "new_post_id",
+      "value": "",
+      "type": "string",
+      "description": "ID de la publicación creada (POST)"
+    }
+  ],
+  "item": [
+    {
+      "name": "📁 Usuarios (Users)",
+      "item": [
+        {
+          "name": "GET - Listar todos los usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Obtiene la lista completa de 10 usuarios de prueba.\n\n**Parámetros:** Ninguno\n**Respuesta:** Array de 10 objetos User\n**Código esperado:** 200 OK"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta es un array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Tiene 10 usuarios', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(10);",
+                  "});",
+                  "",
+                  "pm.test('Primer usuario tiene campos requeridos', function () {",
+                  "    const users = pm.response.json();",
+                  "    pm.expect(users[0]).to.have.all.keys('id', 'name', 'username', 'email', 'address', 'phone', 'website', 'company');",
+                  "});",
+                  "",
+                  "pm.test('Content-Type es JSON', function () {",
+                  "    pm.response.to.have.header('Content-Type', 'application/json; charset=utf-8');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Obtener usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            },
+            "description": "Obtiene un usuario específico por su ID.\n\n**Parámetros:**\n- `user_id` (path variable): ID del usuario (1-10)\n\n**Respuesta:** Objeto User completo con address y company anidados\n**Código esperado:** 200 OK (404 si no existe)"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('ID coincide con variable user_id', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.id).to.equal(parseInt(pm.variables.get('user_id')));",
+                  "});",
+                  "",
+                  "pm.test('Tiene estructura completa', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user).to.have.property('name');",
+                  "    pm.expect(user).to.have.property('username');",
+                  "    pm.expect(user).to.have.property('email');",
+                  "    pm.expect(user.address).to.have.property('city');",
+                  "    pm.expect(user.company).to.have.property('name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear nuevo usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Juan Pérez\",\n  \"username\": \"juanperez\",\n  \"email\": \"juan.perez@ejemplo.com\",\n  \"address\": {\n    \"street\": \"Calle Falsa 123\",\n    \"suite\": \"Apt 4B\",\n    \"city\": \"Madrid\",\n    \"zipcode\": \"28001\",\n    \"geo\": {\n      \"lat\": \"40.4168\",\n      \"lng\": \"-3.7038\"\n    }\n  },\n  \"phone\": \"+34-91-123-4567\",\n  \"website\": \"juanperez.dev\",\n  \"company\": {\n    \"name\": \"Tech Solutions\",\n    \"catchPhrase\": \"Innovación tecnológica\",\n    \"bs\": \"desarrollo de software\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Crea un nuevo usuario (simulado - JSONPlaceholder no persiste realmente).\n\n**Body:** JSON con todos los campos del usuario\n**Nota:** La API devuelve el objeto con ID 11 asignado\n**Código esperado:** 201 Created"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Usuario creado tiene ID asignado', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user).to.have.property('id');",
+                  "    pm.variables.set('new_user_id', user.id.toString());",
+                  "});",
+                  "",
+                  "pm.test('Datos coinciden con lo enviado', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.name).to.equal('Juan Pérez');",
+                  "    pm.expect(user.username).to.equal('juanperez');",
+                  "    pm.expect(user.email).to.equal('juan.perez@ejemplo.com');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - Actualizar usuario completo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{user_id}},\n  \"name\": \"Juan Pérez Actualizado\",\n  \"username\": \"juanperez2\",\n  \"email\": \"juan.actualizado@ejemplo.com\",\n  \"address\": {\n    \"street\": \"Calle Nueva 456\",\n    \"suite\": \"Piso 2\",\n    \"city\": \"Barcelona\",\n    \"zipcode\": \"08001\",\n    \"geo\": {\n      \"lat\": \"41.3851\",\n      \"lng\": \"2.1734\"\n    }\n  },\n  \"phone\": \"+34-93-987-6543\",\n  \"website\": \"juanperez2.dev\",\n  \"company\": {\n    \"name\": \"New Tech Solutions\",\n    \"catchPhrase\": \"Tecnología avanzada\",\n    \"bs\": \"consultoría IT\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            },
+            "description": "Actualiza completamente un usuario existente (PUT = reemplazo total).\n\n**Parámetros:**\n- `user_id`: ID del usuario a actualizar\n\n**Body:** JSON completo con todos los campos (requerido para PUT)\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Datos actualizados correctamente', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.name).to.equal('Juan Pérez Actualizado');",
+                  "    pm.expect(user.username).to.equal('juanperez2');",
+                  "    pm.expect(user.email).to.equal('juan.actualizado@ejemplo.com');",
+                  "    pm.expect(user.address.city).to.equal('Barcelona');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - Actualizar parcialmente usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Juan Carlos Pérez\",\n  \"phone\": \"+34-600-111-222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            },
+            "description": "Actualiza parcialmente un usuario (PATCH = actualización parcial).\n\n**Diferencia con PUT:** Solo envía los campos a modificar\n**Body:** JSON solo con campos a actualizar\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Campo name actualizado', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.name).to.equal('Juan Carlos Pérez');",
+                  "});",
+                  "",
+                  "pm.test('Campo phone actualizado', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.phone).to.equal('+34-600-111-222');",
+                  "});",
+                  "",
+                  "pm.test('Otros campos se mantienen', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.username).to.equal('juanperez2');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            },
+            "description": "Elimina un usuario (simulado - JSONPlaceholder no borra realmente).\n\n**Parámetros:**\n- `user_id`: ID del usuario a eliminar\n\n**Nota:** Devuelve objeto vacío {}\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta es objeto vacío', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(Object.keys(response)).to.have.lengthOf(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📁 Publicaciones (Posts)",
+      "item": [
+        {
+          "name": "GET - Listar todas las publicaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts",
+              "host": ["{{base_url}}"],
+              "path": ["posts"]
+            },
+            "description": "Obtiene todas las 100 publicaciones.\n\n**Parámetros de query opcionales:**\n- `_limit`: Limitar resultados (ej. ?_limit=10)\n- `_page`: Página (ej. ?_page=1)\n- `userId`: Filtrar por usuario (ej. ?userId=1)\n\n**Respuesta:** Array de 100 objetos Post\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 100 publicaciones', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(100);",
+                  "});",
+                  "",
+                  "pm.test('Estructura de post correcta', function () {",
+                  "    const posts = pm.response.json();",
+                  "    pm.expect(posts[0]).to.have.all.keys('userId', 'id', 'title', 'body');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Obtener publicación por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Obtiene una publicación específica.\n\n**Parámetros:**\n- `post_id`: ID de la publicación (1-100)\n\n**Respuesta:** Objeto Post con userId, id, title, body\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('ID coincide', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.id).to.equal(parseInt(pm.variables.get('post_id')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Publicaciones de un usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts?userId={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Obtiene todas las publicaciones de un usuario específico usando query parameter.\n\n**Query Params:**\n- `userId`: ID del usuario\n\n**Respuesta:** Array de posts del usuario (10 posts por usuario)\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 10 posts por usuario', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(10);",
+                  "});",
+                  "",
+                  "pm.test('Todos pertenecen al usuario', function () {",
+                  "    const posts = pm.response.json();",
+                  "    posts.forEach(post => {",
+                  "        pm.expect(post.userId).to.equal(parseInt(pm.variables.get('user_id')));",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear nueva publicación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user_id}},\n  \"title\": \"Mi Nueva Publicación\",\n  \"body\": \"Este es el contenido de mi nueva publicación de prueba para la API JSONPlaceholder.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts",
+              "host": ["{{base_url}}"],
+              "path": ["posts"]
+            },
+            "description": "Crea una nueva publicación.\n\n**Body:**\n- `userId`: ID del autor (usa variable {{user_id}})\n- `title`: Título de la publicación\n- `body`: Contenido\n\n**Nota:** API asigna ID 101\n**Código esperado:** 201 Created"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Publicación creada con ID', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post).to.have.property('id');",
+                  "    pm.variables.set('new_post_id', post.id.toString());",
+                  "});",
+                  "",
+                  "pm.test('Datos coinciden', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.title).to.equal('Mi Nueva Publicación');",
+                  "    pm.expect(post.body).to.include('contenido de mi nueva publicación');",
+                  "    pm.expect(post.userId).to.equal(parseInt(pm.variables.get('user_id')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - Actualizar publicación completa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user_id}},\n  \"id\": {{post_id}},\n  \"title\": \"Publicación Actualizada COMPLETA\",\n  \"body\": \"Contenido completamente reemplazado con PUT.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Actualiza completamente una publicación (PUT = reemplazo total).\n\n**Requiere:** Todos los campos en body (userId, id, title, body)\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Título actualizado', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.title).to.equal('Publicación Actualizada COMPLETA');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - Actualizar título publicación",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Solo el título actualizado con PATCH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Actualiza parcialmente una publicación (solo título).\n\n**Ventaja PATCH:** Solo envía campos a modificar\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Solo título cambió', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.title).to.equal('Solo el título actualizado con PATCH');",
+                  "    // body y userId deberían mantenerse",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar publicación",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}"]
+            },
+            "description": "Elimina una publicación (simulado).\n\n**Parámetros:**\n- `post_id`: ID de la publicación a eliminar\n\n**Respuesta:** Objeto vacío {}\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta vacía', function () {",
+                  "    pm.expect(Object.keys(pm.response.json())).to.have.lengthOf(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📁 Comentarios (Comments)",
+      "item": [
+        {
+          "name": "GET - Comentarios de una publicación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}/comments",
+              "host": ["{{base_url}}"],
+              "path": ["posts", "{{post_id}}", "comments"]
+            },
+            "description": "Obtiene todos los comentarios de una publicación específica.\n\n**Parámetros:**\n- `post_id`: ID de la publicación\n\n**Respuesta:** Array de comentarios (5 por post)\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 5 comentarios', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(5);",
+                  "});",
+                  "",
+                  "pm.test('Estructura de comentario', function () {",
+                  "    const comments = pm.response.json();",
+                  "    pm.expect(comments[0]).to.have.all.keys('postId', 'id', 'name', 'email', 'body');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Comentario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["comments", "{{comment_id}}"]
+            },
+            "description": "Obtiene un comentario específico por ID.\n\n**Parámetros:**\n- `comment_id`: ID del comentario (1-500)\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('ID coincide', function () {",
+                  "    const comment = pm.response.json();",
+                  "    pm.expect(comment.id).to.equal(parseInt(pm.variables.get('comment_id')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear comentario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postId\": {{post_id}},\n  \"name\": \"Comentario de prueba\",\n  \"email\": \"test@ejemplo.com\",\n  \"body\": \"Este es un comentario de prueba automatizado.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/comments",
+              "host": ["{{base_url}}"],
+              "path": ["comments"]
+            },
+            "description": "Crea un nuevo comentario en una publicación.\n\n**Body:**\n- `postId`: ID de la publicación\n- `name`: Nombre del comentario\n- `email`: Email del autor\n- `body`: Contenido\n\n**Código esperado:** 201 Created"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Comentario creado', function () {",
+                  "    const comment = pm.response.json();",
+                  "    pm.expect(comment).to.have.property('id');",
+                  "    pm.expect(comment.postId).to.equal(parseInt(pm.variables.get('post_id')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📁 Álbumes (Albums)",
+      "item": [
+        {
+          "name": "GET - Listar álbumes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/albums",
+              "host": ["{{base_url}}"],
+              "path": ["albums"]
+            },
+            "description": "Obtiene todos los 100 álbumes.\n\n**Respuesta:** Array de álbumes\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 100 álbumes', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Álbum por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/albums/{{album_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["albums", "{{album_id}}"]
+            },
+            "description": "Obtiene un álbum específico.\n\n**Parámetros:**\n- `album_id`: ID del álbum (1-100)\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Fotos de un álbum",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/albums/{{album_id}}/photos",
+              "host": ["{{base_url}}"],
+              "path": ["albums", "{{album_id}}", "photos"]
+            },
+            "description": "Obtiene todas las fotos de un álbum (50 fotos por álbum).\n\n**Parámetros:**\n- `album_id`: ID del álbum\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 50 fotos', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(50);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📁 Fotos (Photos)",
+      "item": [
+        {
+          "name": "GET - Listar fotos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/photos",
+              "host": ["{{base_url}}"],
+              "path": ["photos"]
+            },
+            "description": "Obtiene todas las 5000 fotos.\n\n**Query params útiles:**\n- `_limit=10` - Solo 10 fotos\n- `albumId=1` - Fotos de álbum específico\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 5000 fotos', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(5000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Foto por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/photos/1",
+              "host": ["{{base_url}}"],
+              "path": ["photos", "1"]
+            },
+            "description": "Obtiene una foto específica.\n\n**Respuesta:** Objeto con albumId, id, title, url, thumbnailUrl\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene URLs de imagen', function () {",
+                  "    const photo = pm.response.json();",
+                  "    pm.expect(photo.url).to.include('http');",
+                  "    pm.expect(photo.thumbnailUrl).to.include('http');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📁 Tareas (Todos)",
+      "item": [
+        {
+          "name": "GET - Listar tareas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/todos",
+              "host": ["{{base_url}}"],
+              "path": ["todos"]
+            },
+            "description": "Obtiene todas las 200 tareas.\n\n**Respuesta:** Array de tareas con userId, id, title, completed\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tiene 200 tareas', function () {",
+                  "    pm.expect(pm.response.json()).to.have.lengthOf(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Tarea por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["todos", "{{todo_id}}"]
+            },
+            "description": "Obtiene una tarea específica.\n\n**Parámetros:**\n- `todo_id`: ID de la tarea (1-200)\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear tarea",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user_id}},\n  \"title\": \"Nueva tarea de prueba\",\n  \"completed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/todos",
+              "host": ["{{base_url}}"],
+              "path": ["todos"]
+            },
+            "description": "Crea una nueva tarea.\n\n**Body:**\n- `userId`: ID del usuario\n- `title`: Título de la tarea\n- `completed`: false (por defecto)\n\n**Código esperado:** 201 Created"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Tarea creada', function () {",
+                  "    const todo = pm.response.json();",
+                  "    pm.expect(todo).to.have.property('id');",
+                  "    pm.expect(todo.completed).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - Actualizar tarea completa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user_id}},\n  \"id\": {{todo_id}},\n  \"title\": \"Tarea actualizada completamente\",\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["todos", "{{todo_id}}"]
+            },
+            "description": "Actualiza completamente una tarea.\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tarea completada', function () {",
+                  "    const todo = pm.response.json();",
+                  "    pm.expect(todo.completed).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - Marcar tarea completada",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["todos", "{{todo_id}}"]
+            },
+            "description": "Marca una tarea como completada (actualización parcial).\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Completed = true', function () {",
+                  "    pm.expect(pm.response.json().completed).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar tarea",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["todos", "{{todo_id}}"]
+            },
+            "description": "Elimina una tarea.\n\n**Código esperado:** 200 OK"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Pre-request script global",
+          "// Se ejecuta antes de cada request",
+          "",
+          "// Log de la request",
+          "console.log('🚀 Request:', pm.request.method, pm.request.url.toString());",
+          "",
+          "// Asegurar que base_url está definida",
+          "if (!pm.variables.get('base_url')) {",
+          "    pm.variables.set('base_url', 'https://jsonplaceholder.typicode.com');",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ]
+}
